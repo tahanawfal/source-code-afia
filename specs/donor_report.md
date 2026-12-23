@@ -2,7 +2,8 @@
 
 ## Goal
 
-- Provide a correct report that attendency number less than 2,800 of the last month, and without revealing the private data.
+- Today the report counts appointments, not people: the donor was told 2,800 patients, but the clinics saw about 1,900. The CSV also sends patient names and phone numbers to the donor.
+- After this change, the report counts different patients with a booking, and the CSV has no names or phone numbers.
 
 ## Context
 
@@ -20,6 +21,16 @@
 - Capital letters in names do not matter.
 - Cancelled appointments do not count.
 - Known gap: people who booked but did not come are counted too.
+- Known gap: normalise_phone gives local Bangladesh numbers the Iraqi code, so a patient saved as both 01712 345678 and +880 1712 345678 is counted twice. Do not fix it here.
+
+### Examples
+
+- Layla on 3 and 17 November -> 1
+- Layla once, Omar once -> 2
+- Omar books, then cancels -> 0
+- Layla as 0750 123 4567 and +964 750 123 4567 -> 1
+- "Layla Hassan" and "layla hassan", same phone -> 1
+- Layla and her daughter share one phone -> 2
 
 ### monthly_report_csv
 
@@ -28,7 +39,7 @@
 
 ## Limits
 
-- In clinics/, changes only wihtin donor_report.py
+- In clinics/, changes only within donor_report.py
 - Add new tests in the end of tests/test_donor_report.py.
 - Do not add a patient ID, a hash or an attendance column unless I tell you.
 
